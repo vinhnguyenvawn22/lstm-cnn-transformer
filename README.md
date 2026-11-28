@@ -1,1 +1,194 @@
-# lstm-cnn-transformer
+# So sánh CNN, LSTM và Transformer trong dự đoán token tiếp theo
+
+Bài tập nhóm môn Deep Learning: xây dựng và so sánh các mô hình ngôn ngữ CNN, LSTM và Transformer trên dữ liệu tiếng Anh WikiText-103. Mô hình nhận một đoạn ngữ cảnh, dự đoán token tiếp theo và sinh phần văn bản viết tiếp.
+
+README trình bày cấu hình và số liệu của bộ kết quả đã lưu tại [`evaluation_results/20261109_115651_report_4e4b99fd/`](evaluation_results/20261109_115651_report_4e4b99fd/).
+
+## Nội dung thực nghiệm
+
+- **Q1 — Kiến trúc:** so sánh CNN, LSTM và Transformer với cùng ngữ cảnh 64 token và tokenizer Word.
+- **Q2 — Độ dài ngữ cảnh:** so sánh ba Transformer được huấn luyện với context 32, 64, 128; đánh giá thêm context 8, 16, 32, 64, 128 trên cùng checkpoint word128.
+- **Q3 — Tokenizer:** so sánh Word và byte-level BPE về UNK, số token, lượng từ chứa trong cửa sổ và tốc độ sinh văn bản.
+- **Demo Language Lab:** xem kết quả, dự đoán top-5 token và viết tiếp văn bản bằng các checkpoint đã huấn luyện.
+
+## Dữ liệu và cấu hình đã lưu
+
+- Nguồn: `Salesforce/wikitext`, cấu hình `wikitext-103-raw-v1`, gồm train, validation và test.
+- Hai cách biểu diễn: Word dùng regex và byte-level BPE; từ vựng đã lưu có **30.000 token** cho mỗi loại.
+- Token đặc biệt: `<pad>` = 0, `<unk>` = 1, `<eos>` = 2. Giữ nguyên chữ hoa/thường; seed = 42.
+- Embedding dimension: 256. Transformer có 2 lớp và 4 attention head.
+
+| Thí nghiệm | Tokenizer | Context train | Batch train | Epoch đã train | Tham số (triệu) |
+|---|---|---:|---:|---:|---:|
+| CNN word64 | Word | 64 | 32 | 14 | 15,981 |
+| LSTM word64 | Word | 64 | 128 | 15 | 16,441 |
+| Transformer word32 | Word | 32 | 16 | 15 | 16,970 |
+| Transformer word64 | Word | 64 | 32 | 10 | 16,970 |
+| Transformer word128 | Word | 128 | 32 | 10 | 16,970 |
+| Transformer subword128 | BPE | 128 | 32 | 15 | 16,970 |
+
+Nguồn cấu hình: [`experiment_config.csv`](evaluation_results/20261109_115651_report_4e4b99fd/experiment_config.csv). Cột epoch lấy theo thông tin checkpoint/summary; riêng Transformer word64 có 11 hàng history trong khi summary ghi 10 epoch. Khi huấn luyện lại, cần đặt cấu hình trong notebook theo thí nghiệm mong muốn; các giá trị mặc định hiện tại có thể khác bộ kết quả này.
+
+## Kết quả đã lưu
+
+Q1 và Q2 sử dụng **251.038 vị trí đích chung** trên tập test, chấm token cuối cửa sổ từ vị trí 128. Kết quả dưới đây được làm tròn từ CSV, không phải số liệu chạy mới.
+
+### Q1 — So sánh kiến trúc
+
+| Mô hình | NLL ↓ | PPL ↓ | Top-1 (%) ↑ | Top-5 (%) ↑ |
+|---|---:|---:|---:|---:|
+| CNN word64 | 4,8127 | 123,06 | 24,41 | 44,07 |
+| LSTM word64 | 3,8005 | 44,72 | 32,56 | 54,91 |
+| Transformer word64 | 3,7455 | 42,33 | 32,37 | 55,61 |
+
+Transformer word64 có NLL/PPL thấp nhất và Top-5 cao nhất trong nhóm; LSTM word64 có Top-1 nhỉnh hơn. Xem [`q1_architecture.csv`](evaluation_results/20261109_115651_report_4e4b99fd/q1_architecture.csv) để đối chiếu số liệu đầy đủ, tốc độ và bộ nhớ.
+
+### Q2 — So sánh độ dài ngữ cảnh
+
+| Mô hình | NLL ↓ | PPL ↓ | Top-1 (%) ↑ | Top-5 (%) ↑ |
+|---|---:|---:|---:|---:|
+| Transformer word32 | 3,9026 | 49,53 | 31,39 | 54,06 |
+| Transformer word64 | 3,7455 | 42,33 | 32,37 | 55,61 |
+| Transformer word128 | 3,6963 | 40,30 | 32,74 | 56,20 |
+
+Trong ba checkpoint đã lưu, word128 đạt kết quả tốt nhất theo các chỉ số trên. Đây là ba lần huấn luyện riêng với ngân sách khác nhau. Phép thử thay context trên cùng word128 nằm trong [`q2_context_ablation.csv`](evaluation_results/20261109_115651_report_4e4b99fd/q2_context_ablation.csv).
+
+### Q3 — So sánh tokenizer
+
+| Tokenizer | UNK (%) ↓ | Token/từ | Từ hoàn chỉnh/128 token |
+|---|---:|---:|---:|
+| Word | 5,04 | 1,20 | 107,40 |
+| BPE | 0,00 | 1,31 | 99,00 |
+
+Thống kê được tính trên 2.891 dòng test sau làm sạch, gồm 206.478 từ theo định nghĩa lexical-word trong mã đánh giá. BPE không có UNK trên tập đã đo nhưng dùng nhiều token cho mỗi từ hơn. Không so sánh trực tiếp token-level PPL/accuracy giữa Word và BPE vì đơn vị token khác nhau.
+
+Nguồn: [`q3_tokenization.csv`](evaluation_results/20261109_115651_report_4e4b99fd/q3_tokenization.csv). Báo cáo đầy đủ, cấu hình môi trường và giới hạn: [`report_summary.md`](evaluation_results/20261109_115651_report_4e4b99fd/report_summary.md).
+
+## Cấu trúc thư mục
+
+```text
+.
+├── README.md
+├── EVALUATION.md                    # Hướng dẫn đánh giá chi tiết
+├── tien_xu_ly.ipynb                 # Tiền xử lý Word
+├── tien_xu_ly_subword.ipynb          # Tiền xử lý BPE
+├── evaluation.ipynb                 # Đánh giá và xuất báo cáo
+├── verify_evaluation.py             # Kiểm tra công thức và notebook
+├── src/
+│   ├── data/                       # Dataset và DataLoader
+│   ├── models/                     # CNN, LSTM, Transformer
+│   ├── training/inference.py       # Dự đoán và sinh văn bản Word
+│   └── evaluation.py               # Hàm đánh giá dùng chung
+├── train/                          # Notebook huấn luyện 3 kiến trúc
+├── data/processed/                 # Cấu hình, tokenizer, validation/test
+├── checkpoints/                    # Trọng số mô hình, bổ sung riêng
+├── results/                        # History và summary của từng thí nghiệm
+├── evaluation_results/             # CSV, biểu đồ và báo cáo chính
+└── demo/                           # FastAPI backend và React frontend
+```
+
+## Cài đặt môi trường
+
+Chạy các lệnh từ thư mục gốc dự án. Sử dụng Python 3.11; demo frontend cần Node.js 22.12 trở lên trong nhánh 22 hoặc một phiên bản mới hơn tương thích với Vite của dự án.
+
+```powershell
+git clone https://github.com/vinhnguyenvawn22/lstm-cnn-transformer.git
+cd lstm-cnn-transformer
+```
+
+Nếu máy đã có môi trường PyTorch/CUDA chạy được dự án, dùng lại môi trường đó. Với môi trường Python mới, cài PyTorch phù hợp với CPU/CUDA trước, sau đó cài các thư viện của dự án:
+
+```powershell
+python -m pip install -r demo/requirements.txt
+python -m pip install datasets matplotlib seaborn tensorboard jupyterlab nbformat nbclient ipykernel
+```
+
+`demo/requirements.txt` không cài PyTorch. Notebook có thể chạy CPU hoặc CUDA; huấn luyện và đánh giá toàn bộ trên CPU có thể mất nhiều thời gian. Bộ báo cáo đã lưu sử dụng Python 3.11.5, PyTorch 2.11.0+cu126, FP32 và NVIDIA GeForce RTX 3050 Laptop GPU; chi tiết phiên bản có trong báo cáo.
+
+## File cần bổ sung khi tải repository về
+
+Repository có mã nguồn, cấu hình, tokenizer, validation/test và kết quả báo cáo. **Checkpoint và dữ liệu train lớn được bỏ qua bởi `.gitignore`**, nên clone repository chưa đủ để chạy lại suy luận hoặc huấn luyện.
+
+Để đánh giá đủ sáu mô hình và sử dụng toàn bộ demo, đặt các checkpoint vào đúng đường dẫn:
+
+```text
+checkpoints/cnn/word_c64/best_model.pt
+checkpoints/lstm/word_c64/best_model.pt
+checkpoints/transformer/word_c32/best_model.pt
+checkpoints/transformer/word_c64/best_model.pt
+checkpoints/transformer/word_c128/best_model.pt
+checkpoints/transformer/subword_c128/best_model.pt
+```
+
+Tổng dung lượng sáu checkpoint khoảng 383 MiB. Repository hiện chưa kèm link tải checkpoint; cần nhận các file này từ nhóm thực hiện hoặc tự huấn luyện lại. Giữ đúng cặp checkpoint, tokenizer và cấu hình đi kèm.
+
+Để huấn luyện, cần thêm `data/processed/train.pt` cho Word và `data/processed/bpe/train.npy` cho BPE, hoặc tạo lại bằng notebook tiền xử lý. Để đánh giá phần dùng raw text, cung cấp cache WikiText-103 hoặc `data/raw/test.jsonl` và `data/raw/validation.jsonl`, mỗi dòng có trường `text` và giữ đúng thứ tự dữ liệu gốc.
+
+## Chạy notebook
+
+```powershell
+python -m jupyterlab
+```
+
+### Tiền xử lý và huấn luyện
+
+1. Chạy `tien_xu_ly.ipynb` để chuẩn bị Word; `tien_xu_ly_subword.ipynb` để chuẩn bị BPE. Cần Internet khi tải WikiText-103 lần đầu.
+2. Đối chiếu cấu hình tokenizer với bộ đã lưu nếu muốn dùng checkpoint cũ, đặc biệt kích thước từ vựng 30.000; tránh ghi đè tokenizer bằng một cấu hình khác.
+3. Mở notebook tương ứng trong `train/`, đặt context, batch và số epoch theo thí nghiệm cần chạy. Đặt `RESUME_TRAINING = False` nếu huấn luyện từ đầu; chỉ bật khi có `last_checkpoint.pt` tương ứng. `best_model.pt` phục vụ suy luận, không thay thế checkpoint resume.
+4. Chạy tuần tự các cell. Kết quả được lưu dưới `results/<kiến trúc>/<thí nghiệm>/`; trọng số nằm dưới `checkpoints/<kiến trúc>/<thí nghiệm>/`.
+
+Các notebook train hiện dùng dữ liệu Word. Khi huấn luyện BPE, cần dùng DataLoader trong `src/data/dataset_updated.py` với `tokenizer_type='bpe'`, đặt tên thí nghiệm `subword_c128`, context 128 và khởi tạo mô hình với kích thước từ vựng BPE. Các cell suy luận Word ở cuối notebook cần được thay bằng cách encode/decode BPE tương ứng. Một số cell minh họa CNN/Transformer có đường dẫn tuyệt đối của máy huấn luyện; đổi sang đường dẫn checkpoint trên máy đang chạy trước khi dùng.
+
+### Đánh giá
+
+Sau khi bổ sung đủ checkpoint, mở `evaluation.ipynb` và chạy từ trên xuống:
+
+1. Dùng `MODE = 'quick'` để kiểm tra nhanh; chế độ này không lưu báo cáo.
+2. Nếu thiếu cache raw và muốn tải lại dữ liệu, đặt `ALLOW_DOWNLOAD = True` khi có Internet.
+3. Đặt `MODE = 'full'`, giữ `OFFICIAL_TARGET_LIMIT = None` để đánh giá toàn bộ vị trí đích hợp lệ; restart kernel và chạy lại toàn notebook.
+4. Xem CSV, hình và `report_summary.md` trong thư mục `evaluation_results/<thời gian>_report_<id>/` được tạo mới.
+
+Giảm `EVAL_BATCH_SIZE` và `BENCH_BATCH_SIZE` nếu thiếu bộ nhớ. Nếu giới hạn số target thì kết quả là đánh giá trên mẫu. PPL ở bước train và PPL trong báo cáo có thể khác nhau do cách chấm block/cửa sổ khác nhau. Xem [EVALUATION.md](EVALUATION.md) để biết phương pháp và cách diễn giải.
+
+## Chạy demo Language Lab
+
+Sau khi cài thư viện Python và bổ sung các file cần thiết:
+
+```powershell
+cd demo/frontend
+npm ci
+npm run build
+cd ../..
+python -m uvicorn demo.backend.app:app --host 127.0.0.1 --port 8000
+```
+
+Mở **http://127.0.0.1:8000**. Trên Windows có thể dùng script từ thư mục gốc:
+
+```powershell
+.\demo\run.ps1
+# Chọn CPU:
+.\demo\run.ps1 -Device cpu
+```
+
+Demo đọc bảng so sánh từ bộ báo cáo đã lưu; các yêu cầu dự đoán và viết tiếp chạy bằng checkpoint thật. Chức năng dịch tiếng Anh sang tiếng Việt dùng mô hình huấn luyện sẵn riêng, chỉ hỗ trợ đọc hiểu và không tham gia đánh giá sáu mô hình của đề tài. Nếu cần dịch, chuẩn bị mô hình một lần khi có Internet:
+
+```powershell
+python -m demo.backend.prepare_translation
+```
+
+Xem [demo/README.md](demo/README.md) để biết cách sử dụng và phát triển giao diện.
+
+## Kiểm tra
+
+Sau khi có đầy đủ thư viện, checkpoint và dữ liệu raw/cache:
+
+```powershell
+python verify_evaluation.py
+python -m pytest demo/backend/test_lab.py -q
+```
+
+`verify_evaluation.py` kiểm tra công thức, ranh giới input/target và thực thi notebook với 8 target, 1 prompt, đủ sáu checkpoint. Các bảng kết quả đã lưu có thể mở trực tiếp trên GitHub mà không cần chạy các lệnh này.
+
+## Giới hạn khi diễn giải kết quả
+
+Mỗi cấu hình chỉ có một checkpoint; batch, epoch và máy huấn luyện khác nhau. Kết quả mô tả những lần chạy đã lưu, chưa đủ để kết luận ý nghĩa thống kê hoặc tác động riêng của từng yếu tố. Văn bản viết tiếp có thể lặp hoặc thiếu mạch lạc. BPE và Word cần được so sánh bằng chỉ số có đơn vị phù hợp; không dùng trực tiếp PPL theo token để xếp hạng hai tokenizer.
