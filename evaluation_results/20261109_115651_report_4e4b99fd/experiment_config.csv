@@ -1,0 +1,7 @@
+﻿Mô hình,Tokenizer,Context train,Tham số (triệu),Embedding dim,Số lớp,Số head,CNN receptive field,Batch train,Epoch đã train,Số hàng history,Checkpoint,SHA256 checkpoint
+CNN word64,Word,64,15.980592,256,3,N/A,15.0,32,14,14,checkpoints\cnn\word_c64\best_model.pt,f9c976016d7bbc6854df35ff6f9111cffdcc6dcb4f4c8337ed96ce7a29d70167
+LSTM word64,Word,64,16.440624,256,2,N/A,N/A,128,15,15,checkpoints\lstm\word_c64\best_model.pt,c493bb7c753e5b6fdf00f60fc2c861390fe57f87858eb8ff6092369a2a666914
+Transformer word32,Word,32,16.970032,256,2,4.0,N/A,16,15,15,checkpoints\transformer\word_c32\best_model.pt,9d7b788fcbbe5fb4cf162074b0f6fbe21f87df048be10028466e864a2f997b83
+Transformer word64,Word,64,16.970032,256,2,4.0,N/A,32,10,11,checkpoints\transformer\word_c64\best_model.pt,8cc9f58f2099176e98e468fbbfb84aa8be159a76f4b449c3c72fb8c3f6ec8c2b
+Transformer word128,Word,128,16.970032,256,2,4.0,N/A,32,10,10,checkpoints\transformer\word_c128\best_model.pt,0330fbeee41a64d9db4fd204ee981bcdacdf2685453ce36bf8bd635ab35eadf5
+Transformer subword128,BPE,128,16.970032,256,2,4.0,N/A,32,15,15,checkpoints\transformer\subword_c128\best_model.pt,5a4e512837f1d424ae1c2f59e1e81971f948f64b39c55a740478b97695929610

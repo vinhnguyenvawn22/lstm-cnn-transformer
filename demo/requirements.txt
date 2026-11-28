@@ -1,0 +1,14 @@
+# Reuse the project's working PyTorch/CUDA installation; do not replace it.
+fastapi>=0.116,<1
+uvicorn>=0.35,<1
+numpy>=1.26,<3
+pandas>=2.2,<4
+tokenizers>=0.13.3,<1
+tqdm>=4.67,<5
+# Local English-to-Vietnamese translation; existing project tokenizers still work.
+transformers>=4.31,<5
+sentencepiece>=0.2,<0.3
+sacremoses>=0.1,<1
+# Development checks: python -m pytest demo/backend/test_lab.py
+pytest>=8,<10
+httpx>=0.28,<1

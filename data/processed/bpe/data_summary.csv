@@ -1,0 +1,4 @@
+Split,Clean lines,Tokens,UNK Rate (%),Context Length,Vocabulary Size,Batch Size
+train,1165029,114536290,0.0,64,30000,32
+validation,2461,240002,0.0,64,30000,32
+test,2891,273307,0.0,64,30000,32

@@ -1,0 +1,17 @@
+{
+  "dataset": "wikitext-103-raw-v1",
+  "tokenizer": "byte_level_bpe",
+  "tokenizer_file": "tokenizer.json",
+  "vocab_size": 30000,
+  "max_vocab_size": 30000,
+  "min_freq": 2,
+  "context_length": 64,
+  "batch_size": 32,
+  "pad_id": 0,
+  "unk_id": 1,
+  "eos_id": 2,
+  "lowercase": false,
+  "eos_policy": "after_each_nonempty_cleaned_line",
+  "seed": 42,
+  "data_format": "npy_int32_memmap"
+}

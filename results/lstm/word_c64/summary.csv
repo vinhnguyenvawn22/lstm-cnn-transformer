@@ -1,0 +1,2 @@
+model,experiment,parameters,context_length,batch_size,epochs_trained,best_valid_loss,best_valid_ppl,test_loss,test_ppl,training_time_seconds
+lstm,word_c64,16440624,64,128,15,3.9385996623068014,51.346648286011416,3.9219926514270718,50.50097542428096,43048.55170750618

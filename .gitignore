@@ -1,4 +1,33 @@
-checkpoints
-data
-results
-train
+# Python caches and local environments
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ipynb_checkpoints/
+.venv/
+venv/
+
+# Frontend dependencies and generated builds
+node_modules/
+/demo/frontend/dist/
+
+# Large model weights and training data (share separately)
+/checkpoints/
+/data/raw/
+/data/processed/train.pt
+/data/processed/train.npy
+/data/processed/bpe/train.pt
+/data/processed/bpe/train.npy
+
+# Training logs and intermediate evaluation runs; keep final reports
+tensorboard/
+*.log
+/evaluation_results/*
+!/evaluation_results/*_report_*/
+
+# Local settings and temporary files
+.env
+.env.*
+!.env.example
+.DS_Store
+Thumbs.db
+~$*

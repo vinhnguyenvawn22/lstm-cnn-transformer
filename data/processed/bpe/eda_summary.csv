@@ -1,0 +1,4 @@
+Split,Total lines,Empty lines,Heading lines,Average whitespace words,Max whitespace words,Lines with punctuation/special chars
+train,1801350,636321,305074,56.30536597551836,1417,1144431
+validation,3760,1299,620,56.884574468085106,429,2432
+test,4358,1467,706,55.34901330885727,481,2767
