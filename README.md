@@ -81,7 +81,7 @@ Nguồn: [`q3_tokenization.csv`](evaluation_results/20261109_115651_report_4e4b9
 │   └── evaluation.py               # Hàm đánh giá dùng chung
 ├── train/                          # Notebook huấn luyện 3 kiến trúc
 ├── data/processed/                 # Cấu hình, tokenizer, validation/test
-├── checkpoints/                    # Trọng số mô hình, bổ sung riêng
+├── checkpoints/                    # Sáu bộ trọng số best_model.pt đã huấn luyện
 ├── results/                        # History và summary của từng thí nghiệm
 ├── evaluation_results/             # CSV, biểu đồ và báo cáo chính
 └── demo/                           # FastAPI backend và React frontend
@@ -105,11 +105,11 @@ python -m pip install datasets matplotlib seaborn tensorboard jupyterlab nbforma
 
 `demo/requirements.txt` không cài PyTorch. Notebook có thể chạy CPU hoặc CUDA; huấn luyện và đánh giá toàn bộ trên CPU có thể mất nhiều thời gian. Bộ báo cáo đã lưu sử dụng Python 3.11.5, PyTorch 2.11.0+cu126, FP32 và NVIDIA GeForce RTX 3050 Laptop GPU; chi tiết phiên bản có trong báo cáo.
 
-## File cần bổ sung khi tải repository về
+## Checkpoint và dữ liệu khi tải repository về
 
-Repository có mã nguồn, cấu hình, tokenizer, validation/test và kết quả báo cáo. **Checkpoint và dữ liệu train lớn được bỏ qua bởi `.gitignore`**, nên clone repository chưa đủ để chạy lại suy luận hoặc huấn luyện.
+Repository có mã nguồn, cấu hình, tokenizer, validation/test, kết quả báo cáo và **đủ sáu file `best_model.pt`** để sử dụng các mô hình đã huấn luyện. Dữ liệu train lớn và các checkpoint resume như `last_checkpoint.pt` được bỏ qua bởi `.gitignore`.
 
-Để đánh giá đủ sáu mô hình và sử dụng toàn bộ demo, đặt các checkpoint vào đúng đường dẫn:
+Các checkpoint được lưu trực tiếp trong repository tại các đường dẫn sau; `git clone` tải chúng cùng mã nguồn:
 
 ```text
 checkpoints/cnn/word_c64/best_model.pt
@@ -120,7 +120,7 @@ checkpoints/transformer/word_c128/best_model.pt
 checkpoints/transformer/subword_c128/best_model.pt
 ```
 
-Tổng dung lượng sáu checkpoint khoảng 383 MiB. Repository hiện chưa kèm link tải checkpoint; cần nhận các file này từ nhóm thực hiện hoặc tự huấn luyện lại. Giữ đúng cặp checkpoint, tokenizer và cấu hình đi kèm.
+Tổng dung lượng sáu checkpoint khoảng 383 MiB, nên lần clone đầu cần tải thêm lượng dữ liệu này. Giữ đúng cặp checkpoint, tokenizer và cấu hình đi kèm. Hash SHA256 để đối chiếu từng checkpoint có trong [`experiment_config.csv`](evaluation_results/20261109_115651_report_4e4b99fd/experiment_config.csv).
 
 Để huấn luyện, cần thêm `data/processed/train.pt` cho Word và `data/processed/bpe/train.npy` cho BPE, hoặc tạo lại bằng notebook tiền xử lý. Để đánh giá phần dùng raw text, cung cấp cache WikiText-103 hoặc `data/raw/test.jsonl` và `data/raw/validation.jsonl`, mỗi dòng có trường `text` và giữ đúng thứ tự dữ liệu gốc.
 
@@ -141,7 +141,7 @@ Các notebook train hiện dùng dữ liệu Word. Khi huấn luyện BPE, cần
 
 ### Đánh giá
 
-Sau khi bổ sung đủ checkpoint, mở `evaluation.ipynb` và chạy từ trên xuống:
+Sau khi cài môi trường, mở `evaluation.ipynb` và chạy từ trên xuống với các checkpoint đã có trong repository:
 
 1. Dùng `MODE = 'quick'` để kiểm tra nhanh; chế độ này không lưu báo cáo.
 2. Nếu thiếu cache raw và muốn tải lại dữ liệu, đặt `ALLOW_DOWNLOAD = True` khi có Internet.

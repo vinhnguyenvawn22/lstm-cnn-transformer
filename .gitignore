@@ -10,8 +10,12 @@ venv/
 node_modules/
 /demo/frontend/dist/
 
-# Large model weights and training data (share separately)
-/checkpoints/
+# Keep best model weights; ignore resume checkpoints and other training files
+/checkpoints/**
+!/checkpoints/**/
+!/checkpoints/**/best_model.pt
+
+# Large training data (share separately)
 /data/raw/
 /data/processed/train.pt
 /data/processed/train.npy
