@@ -69,6 +69,7 @@ Nguồn: [`q3_tokenization.csv`](evaluation_results/20261109_115651_report_4e4b9
 ```text
 .
 ├── README.md
+├── requirements.txt                # Thư viện Python cho toàn bộ dự án
 ├── EVALUATION.md                    # Hướng dẫn đánh giá chi tiết
 ├── tien_xu_ly.ipynb                 # Tiền xử lý Word
 ├── tien_xu_ly_subword.ipynb          # Tiền xử lý BPE
@@ -80,7 +81,7 @@ Nguồn: [`q3_tokenization.csv`](evaluation_results/20261109_115651_report_4e4b9
 │   ├── training/inference.py       # Dự đoán và sinh văn bản Word
 │   └── evaluation.py               # Hàm đánh giá dùng chung
 ├── train/                          # Notebook huấn luyện 3 kiến trúc
-├── data/processed/                 # Cấu hình, tokenizer, validation/test
+├── data/processed/                 # Cấu hình, tokenizer, train/validation/test
 ├── checkpoints/                    # Sáu bộ trọng số best_model.pt đã huấn luyện
 ├── results/                        # History và summary của từng thí nghiệm
 ├── evaluation_results/             # CSV, biểu đồ và báo cáo chính
@@ -89,25 +90,26 @@ Nguồn: [`q3_tokenization.csv`](evaluation_results/20261109_115651_report_4e4b9
 
 ## Cài đặt môi trường
 
-Chạy các lệnh từ thư mục gốc dự án. Sử dụng Python 3.11; demo frontend cần Node.js 22.12 trở lên trong nhánh 22 hoặc một phiên bản mới hơn tương thích với Vite của dự án.
+Chạy các lệnh từ thư mục gốc dự án. Sử dụng Python 3.11; demo frontend cần Node.js 22.12 trở lên trong nhánh 22 hoặc một phiên bản mới hơn tương thích với Vite của dự án. Cài Git LFS trước khi clone để lấy đầy đủ hai file dữ liệu train lớn.
 
 ```powershell
+git lfs install
 git clone https://github.com/vinhnguyenvawn22/lstm-cnn-transformer.git
 cd lstm-cnn-transformer
+git lfs pull
 ```
 
 Nếu máy đã có môi trường PyTorch/CUDA chạy được dự án, dùng lại môi trường đó. Với môi trường Python mới, cài PyTorch phù hợp với CPU/CUDA trước, sau đó cài các thư viện của dự án:
 
 ```powershell
-python -m pip install -r demo/requirements.txt
-python -m pip install datasets matplotlib seaborn tensorboard jupyterlab nbformat nbclient ipykernel
+python -m pip install -r requirements.txt
 ```
 
-`demo/requirements.txt` không cài PyTorch. Notebook có thể chạy CPU hoặc CUDA; huấn luyện và đánh giá toàn bộ trên CPU có thể mất nhiều thời gian. Bộ báo cáo đã lưu sử dụng Python 3.11.5, PyTorch 2.11.0+cu126, FP32 và NVIDIA GeForce RTX 3050 Laptop GPU; chi tiết phiên bản có trong báo cáo.
+`requirements.txt` bao gồm thư viện cho notebook, huấn luyện, đánh giá, demo và kiểm tra; các thư viện chính được cố định theo môi trường đang chạy của dự án. PyTorch được khai báo là `torch==2.11.0`, chấp nhận cả bản đã cài có hậu tố CUDA như `2.11.0+cu126`. File `demo/requirements.txt` vẫn dùng được riêng cho phần demo khi máy đã có PyTorch. Notebook có thể chạy CPU hoặc CUDA; huấn luyện và đánh giá toàn bộ trên CPU có thể mất nhiều thời gian. Bộ báo cáo đã lưu sử dụng Python 3.11.5, PyTorch 2.11.0+cu126, FP32 và NVIDIA GeForce RTX 3050 Laptop GPU; chi tiết phiên bản có trong báo cáo.
 
 ## Checkpoint và dữ liệu khi tải repository về
 
-Repository có mã nguồn, cấu hình, tokenizer, validation/test, kết quả báo cáo và **đủ sáu file `best_model.pt`** để sử dụng các mô hình đã huấn luyện. Dữ liệu train lớn và các checkpoint resume như `last_checkpoint.pt` được bỏ qua bởi `.gitignore`.
+Repository có mã nguồn, cấu hình, tokenizer, dữ liệu train/validation/test, kết quả báo cáo và **đủ sáu file `best_model.pt`** để sử dụng các mô hình đã huấn luyện. Hai file train được quản lý bằng Git LFS; các checkpoint resume như `last_checkpoint.pt` được bỏ qua bởi `.gitignore`.
 
 Các checkpoint được lưu trực tiếp trong repository tại các đường dẫn sau; `git clone` tải chúng cùng mã nguồn:
 
@@ -122,7 +124,14 @@ checkpoints/transformer/subword_c128/best_model.pt
 
 Tổng dung lượng sáu checkpoint khoảng 383 MiB, nên lần clone đầu cần tải thêm lượng dữ liệu này. Giữ đúng cặp checkpoint, tokenizer và cấu hình đi kèm. Hash SHA256 để đối chiếu từng checkpoint có trong [`experiment_config.csv`](evaluation_results/20261109_115651_report_4e4b99fd/experiment_config.csv).
 
-Để huấn luyện, cần thêm `data/processed/train.pt` cho Word và `data/processed/bpe/train.npy` cho BPE, hoặc tạo lại bằng notebook tiền xử lý. Để đánh giá phần dùng raw text, cung cấp cache WikiText-103 hoặc `data/raw/test.jsonl` và `data/raw/validation.jsonl`, mỗi dòng có trường `text` và giữ đúng thứ tự dữ liệu gốc.
+Hai file train đã lưu gồm `data/processed/train.pt` cho Word (khoảng 241 MiB) và `data/processed/bpe/train.npy` cho BPE (khoảng 437 MiB). Nếu đã clone trước khi hai file này được bổ sung, chạy từ thư mục dự án:
+
+```powershell
+git pull
+git lfs pull
+```
+
+Nếu tải ZIP từ GitHub, hai file LFS có thể chỉ là file con trỏ nhỏ; nên clone bằng Git LFS để có dữ liệu thật. Cần tải đủ dữ liệu trước khi huấn luyện; có thể tạo lại bằng notebook tiền xử lý nếu không lấy được dữ liệu qua LFS. Để đánh giá phần dùng raw text, cung cấp cache WikiText-103 hoặc `data/raw/test.jsonl` và `data/raw/validation.jsonl`, mỗi dòng có trường `text` và giữ đúng thứ tự dữ liệu gốc.
 
 ## Chạy notebook
 
@@ -132,7 +141,7 @@ python -m jupyterlab
 
 ### Tiền xử lý và huấn luyện
 
-1. Chạy `tien_xu_ly.ipynb` để chuẩn bị Word; `tien_xu_ly_subword.ipynb` để chuẩn bị BPE. Cần Internet khi tải WikiText-103 lần đầu.
+1. Nếu đã lấy đủ dữ liệu bằng Git LFS, có thể dùng ngay dữ liệu đã xử lý. Khi cần tạo lại, chạy `tien_xu_ly.ipynb` để chuẩn bị Word; `tien_xu_ly_subword.ipynb` để chuẩn bị BPE. Cần Internet khi tải WikiText-103 lần đầu.
 2. Đối chiếu cấu hình tokenizer với bộ đã lưu nếu muốn dùng checkpoint cũ, đặc biệt kích thước từ vựng 30.000; tránh ghi đè tokenizer bằng một cấu hình khác.
 3. Mở notebook tương ứng trong `train/`, đặt context, batch và số epoch theo thí nghiệm cần chạy. Đặt `RESUME_TRAINING = False` nếu huấn luyện từ đầu; chỉ bật khi có `last_checkpoint.pt` tương ứng. `best_model.pt` phục vụ suy luận, không thay thế checkpoint resume.
 4. Chạy tuần tự các cell. Kết quả được lưu dưới `results/<kiến trúc>/<thí nghiệm>/`; trọng số nằm dưới `checkpoints/<kiến trúc>/<thí nghiệm>/`.

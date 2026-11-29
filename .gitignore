@@ -15,12 +15,10 @@ node_modules/
 !/checkpoints/**/
 !/checkpoints/**/best_model.pt
 
-# Large training data (share separately)
+# Raw data and unused training formats (the two saved train files use Git LFS)
 /data/raw/
-/data/processed/train.pt
 /data/processed/train.npy
 /data/processed/bpe/train.pt
-/data/processed/bpe/train.npy
 
 # Training logs and intermediate evaluation runs; keep final reports
 tensorboard/

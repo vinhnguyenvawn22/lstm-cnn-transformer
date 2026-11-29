@@ -1,0 +1,29 @@
+# Python 3.11; direct dependencies from the working project environment.
+# Install the desired PyTorch CPU/CUDA build first when using a GPU.
+# The torch pin also accepts builds with a local suffix, e.g. +cu126.
+-r demo/requirements.txt
+
+# Training, tokenization and evaluation (versions used by this project).
+torch==2.11.0
+numpy==1.26.4
+pandas==2.2.3
+datasets==4.4.1
+tokenizers==0.13.3
+tqdm==4.67.1
+matplotlib==3.10.7
+seaborn==0.13.2
+tensorboard==2.20.0
+
+# Notebook execution and validation.
+jupyterlab==4.4.5
+ipython==8.28.0
+ipykernel==6.29.5
+nbformat==5.10.4
+nbclient==0.10.2
+
+# Direct backend imports and the optional local translation feature.
+pydantic==2.11.7
+transformers==4.31.0
+huggingface-hub==0.34.3
+sentencepiece==0.2.1
+sacremoses==0.2.0
