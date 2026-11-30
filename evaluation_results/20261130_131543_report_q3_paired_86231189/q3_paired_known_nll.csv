@@ -1,0 +1,3 @@
+﻿model,n_words,sum_nll,mean_nll_per_known_word,coverage_pct_of_evaluated_known_words,effective_min_batch_size,evaluation_seconds
+transformer_word_c128,192071,846139.569327377,4.405347862651713,100.0,7,55.52926670003217
+transformer_subword_c128,192071,849737.36486792,4.424079454305543,100.0,7,97.64944639999885

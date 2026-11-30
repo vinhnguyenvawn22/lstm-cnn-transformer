@@ -37,7 +37,7 @@ Từ dùng cho Q3/sinh văn bản là regex lexical `\w+(?:['’]\w+)*`, gồm c
 
 Generation speed Q3: warm-up, lặp cùng seed, lấy median thời gian mỗi prompt; cộng từ/byte chia tổng median thời gian. Loop gồm model, sampling, append và decode; loại encode/H2D prompt. Bảng có tốc độ chỉ forward và thời gian encode/decode riêng. Word decode chèn khoảng trắng nên byte/s đo văn bản được hiển thị, không phải byte gốc. Có thể sinh dư để xác nhận ranh giới từ; timing gồm phần sinh dư. Dừng sớm/cap được ghi rõ.
 
-PPL mới chấm cuối cửa sổ nên có thể khác PPL block cũ. Không so trực tiếp token PPL/accuracy word với BPE. CNN receptive field 15; LSTM reset trạng thái; benchmark không cache. Batch/epoch/máy train khác nhau, chỉ một checkpoint mỗi setting, nên không kết luận nhân quả hoặc ý nghĩa thống kê từ chênh lệch nhỏ. Chưa triển khai whole-word prediction accuracy; không tính BPB/BPC trên word làm mất thông tin.
+PPL mới chấm cuối cửa sổ nên có thể khác PPL block cũ. Không so trực tiếp token PPL/accuracy word với BPE. CNN receptive field 15; LSTM reset trạng thái; benchmark không cache. Batch/epoch/máy train khác nhau, chỉ một checkpoint mỗi setting, nên không kết luận nhân quả hoặc ý nghĩa thống kê từ chênh lệch nhỏ. Whole-word prediction accuracy được bổ sung bằng script so sánh theo cặp ở cuối tài liệu; không tính BPB/BPC trên word làm mất thông tin.
 
 ## Kiểm tra code
 
@@ -60,4 +60,29 @@ Mặc định ưu tiên CUDA, batch 32, FP32 và tắt TF32. Khi CUDA hết bộ
 
 Lượt full tạo thư mục mới `evaluation_results/<thời gian>_report_q3_<id>/` chứa đúng hai file: `q3_checkpoint_metrics.csv` và `report_summary.md`. Có thể chỉ định `--output-dir` là một thư mục chưa tồn tại. Không ghi đè báo cáo cũ. CSV có Test Loss (NLL), PPL, Top-1/Top-5 (%), số target, thiết bị, precision, batch và hash checkpoint/dữ liệu/tokenizer/mã nguồn.
 
-Cách chấm cuối cửa sổ giống Q2 và khác PPL block trong summary train cũ. Các chỉ số token-level của Word và BPE có đơn vị khác nhau, không đủ để xếp hạng trực tiếp hai tokenizer. Đọc cùng UNK, coverage và tốc độ trong `q3_tokenization.csv` cũ; whole-word accuracy và BPB/BPC chưa được tính.
+Cách chấm cuối cửa sổ giống Q2 và khác PPL block trong summary train cũ. Các chỉ số token-level của Word và BPE có đơn vị khác nhau, không đủ để xếp hạng trực tiếp hai tokenizer. Đọc cùng UNK, coverage và tốc độ trong `q3_tokenization.csv` cũ. Lượt token-level này không đo whole-word accuracy hoặc BPB/BPC; whole-word accuracy dùng script theo cặp bên dưới.
+
+## Q3: so sánh theo cặp trên cùng ngữ cảnh và từ đích
+
+`evaluate_q3_paired_words.py` bổ sung hai phép đo cho hai checkpoint Transformer Word128/BPE128, không huấn luyện lại:
+
+- **Mean NLL/từ đã biết:** Word chấm token từ; BPE cộng NLL các mảnh chuẩn của đúng từ đó bằng teacher forcing. Cùng tập từ known được căn chỉnh an toàn, không tính target UNK là đúng từ gốc.
+- **Accuracy sinh đúng cả từ:** greedy độc lập từ prefix, không cung cấp đáp án cho hàm sinh. Báo known, OOV và all; trường hợp sinh thất bại vẫn nằm trong mẫu số.
+
+```powershell
+python -m pytest test_q3_paired_words.py -q
+python evaluate_q3_paired_words.py --mode quick
+python evaluate_q3_paired_words.py --mode full
+```
+
+Script lấy raw test từ cache hoặc `data/raw/test.jsonl` và xác minh toàn bộ Word/BPE IDs. Nếu thiếu raw, có thể cho phép tải bằng `--allow-download`; nếu IDs không khớp thì dừng. Lượt quick chỉ lấy mẫu để kiểm tra và không xuất báo cáo. Lượt full dùng mọi từ lexical có prefix chung hợp lệ; không chấm từ đầu dòng nếu không có input quá khứ.
+
+**Ngữ cảnh chung:** chỉ đọc văn bản trước từ đích trong cùng dòng; bỏ khoảng trắng ngay trước từ khỏi prefix. Chọn suffix bắt đầu tại ranh giới regex token sau cả mốc 96 regex token cuối và mốc 96 BPE token cuối của quá khứ; encode lại và thu ngắn bên trái nếu cần. Hai input đều biểu diễn cùng raw suffix và dài tối đa 96 token. Dành 32 bước cố định cho target/greedy và xác nhận hết từ; input không vượt 128 token. Việc chọn prefix không biết nội dung hay độ dài đáp án. Không rolling context trong lúc hoàn thành từ.
+
+**Căn chỉnh NLL:** prefix BPE phải giữ nguyên khi thêm khoảng trắng + từ; token target không đi qua ranh giới prefix/target và decode phải khớp chính xác. Từ trên 32 mảnh hoặc căn chỉnh không an toàn chỉ bị loại khỏi NLL, vẫn được đánh giá greedy. NLL là likelihood chuỗi token chuẩn, chưa cộng mọi cách token hóa hay xác suất kết thúc từ; không chuyển thành PPL toàn corpus.
+
+**Greedy và kết thúc từ:** bỏ khoảng trắng đầu, giữ hoa/thường, yêu cầu continuation bắt đầu bằng lexical-word. Dấu câu đứng trước từ là thất bại. Word token lexical có ranh giới chắc chắn vì decoder chèn khoảng trắng giữa các token. BPE phải sinh dấu phân cách hoặc EOS; tiền tố chưa đủ, dấu nháy cuối và UTF-8 chưa hoàn chỉnh phải chờ. PAD/UNK trước khi hoàn thành từ, EOS rỗng hoặc hết 32 bước đều là thất bại. Không chặn special token, không teacher-force accuracy. OOV Word dự đoán UNK là sai.
+
+Lượt full tạo thư mục mới `evaluation_results/<thời gian>_report_q3_paired_<id>/` gồm CSV NLL, CSV accuracy, CSV từng cặp từ, `alignment_audit.json` và `report_summary.md`. Audit ghi số từ loại/căn chỉnh, hash dữ liệu/checkpoint/tokenizer/mã nguồn, cấu hình và CI bootstrap theo dòng test (mặc định 1.000 lần). Có thể dùng `--device cpu`, `--batch-size`, `--bootstrap`, `--output-dir` để điều chỉnh. CUDA hết bộ nhớ sẽ chia nhỏ đúng batch đang lỗi và giữ mỗi mẫu một lần.
+
+Kết luận chỉ áp dụng hai checkpoint hiện có và giao thức này. Word/BPE train 10/15 epoch; bootstrap theo dòng không đo bất định do huấn luyện. Cùng raw prefix vẫn có thể mất thông tin ở Word qua UNK. Đọc cùng coverage/tốc độ đã lưu; tốc độ cũ là sampling trên prompt validation, không phải benchmark greedy mới. Các báo cáo cũ giữ nguyên phạm vi và ghi chú lịch sử.

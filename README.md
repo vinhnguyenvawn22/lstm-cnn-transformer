@@ -75,6 +75,23 @@ Kết quả bổ sung trên toàn bộ vị trí test đủ lịch sử, FP32/TF
 
 Nguồn: [q3_checkpoint_metrics.csv](evaluation_results/20261130_121717_report_q3_a5704610/q3_checkpoint_metrics.csv) và [báo cáo bổ sung Q3](evaluation_results/20261130_121717_report_q3_a5704610/report_summary.md). Các số này chấm cuối cửa sổ, khác Test Loss/PPL dạng block trong summary train. Word và BPE có đơn vị token khác nhau; bảng trên mô tả từng checkpoint, không đủ để kết luận trực tiếp tokenizer nào tốt hơn.
 
+Phép so sánh theo cặp dùng [evaluate_q3_paired_words.py](evaluate_q3_paired_words.py): cùng raw prefix, cùng từ đích; đo NLL trên từ known và accuracy greedy hoàn thành cả từ, tách known/OOV/all. Ngữ cảnh tối đa 96 token mỗi bên, dành 32 bước để hoàn thành từ; prefix chỉ được chọn từ quá khứ. Xem [EVALUATION.md](EVALUATION.md#q3-so-sánh-theo-cặp-trên-cùng-ngữ-cảnh-và-từ-đích) để biết căn chỉnh, ranh giới, mẫu loại và khoảng tin cậy.
+
+Kết quả theo cặp trên **204.277 từ đủ ngữ cảnh chung** (98,9340% trong 206.478 từ lexical), gồm 192.071 từ known và 12.206 từ OOV đối với từ điển Word. Có 2.201 từ không có prefix chung hợp lệ bị loại trước khi chấm cả hai; không có lỗi căn chỉnh NLL trên các từ known còn lại.
+
+| Chỉ số theo cặp | Word128 | BPE128 |
+|---|---:|---:|
+| Mean NLL/từ known (192.071 từ) | 4,405348 | 4,424079 |
+| Accuracy đúng cả từ — known | 24,0885% | 25,0246% |
+| Accuracy đúng cả từ — OOV | 0,0000% | 0,6554% |
+| Accuracy đúng cả từ — all | 22,6491% | 23,5685% |
+
+BPE dự đoán đúng 48.145/204.277 từ, Word đúng 46.267/204.277 từ. Chênh accuracy BPE − Word là **+0,9193 điểm phần trăm**, CI 95% bootstrap theo dòng **[+0,8063; +1,0354]**. Word có mean NLL trên từ known thấp hơn 0,018732 NLL/từ, CI 95% của BPE − Word **[0,013336; 0,023679]**. BPE đoán đúng 80/12.206 từ OOV; Word không biểu diễn được các từ đó bằng token từ vựng.
+
+Trong hai checkpoint và giao thức này, **BPE có lợi thế về greedy accuracy dự đoán trọn từ; Word có NLL chuỗi từ known thấp hơn và biểu diễn gọn hơn**. Ngân sách train 10/15 epoch khác nhau, nên không quy toàn bộ khác biệt cho tokenizer. Bảng theo cặp dùng từ lexical và prefix chung tối đa 96 token, khác bảng token-level 128 token riêng từng bên phía trên; không ghép các mẫu số hoặc chỉ số giữa hai giao thức.
+
+Nguồn: [NLL theo cặp](evaluation_results/20261130_131543_report_q3_paired_86231189/q3_paired_known_nll.csv), [accuracy cả từ](evaluation_results/20261130_131543_report_q3_paired_86231189/q3_whole_word_accuracy.csv), [audit và CI](evaluation_results/20261130_131543_report_q3_paired_86231189/alignment_audit.json), [báo cáo đầy đủ](evaluation_results/20261130_131543_report_q3_paired_86231189/report_summary.md). CSV từng từ trong cùng thư mục cho phép kiểm toán vị trí, prefix, dự đoán và NLL.
+
 ## Cấu trúc thư mục
 
 ```text
@@ -86,6 +103,8 @@ Nguồn: [q3_checkpoint_metrics.csv](evaluation_results/20261130_121717_report_q
 ├── tien_xu_ly_subword.ipynb          # Tiền xử lý BPE
 ├── evaluation.ipynb                 # Đánh giá và xuất báo cáo
 ├── evaluate_q3_checkpoints.py        # Đánh giá bổ sung chất lượng Word128/BPE128
+├── evaluate_q3_paired_words.py       # So sánh NLL/greedy trên cùng raw prefix và từ đích
+├── test_q3_paired_words.py           # Kiểm tra căn chỉnh, ranh giới từ và phép đo theo cặp
 ├── verify_evaluation.py             # Kiểm tra công thức và notebook
 ├── src/
 │   ├── data/                       # Dataset và DataLoader
@@ -176,6 +195,14 @@ Giảm `EVAL_BATCH_SIZE` và `BENCH_BATCH_SIZE` nếu thiếu bộ nhớ. Nếu 
 ```powershell
 python evaluate_q3_checkpoints.py --mode quick
 python evaluate_q3_checkpoints.py --mode full
+```
+
+So sánh theo cặp để bổ sung kết luận Q3:
+
+```powershell
+python -m pytest test_q3_paired_words.py -q
+python evaluate_q3_paired_words.py --mode quick
+python evaluate_q3_paired_words.py --mode full
 ```
 
 ## Chạy demo Language Lab

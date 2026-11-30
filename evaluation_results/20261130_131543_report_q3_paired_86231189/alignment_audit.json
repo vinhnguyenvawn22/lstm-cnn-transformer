@@ -1,0 +1,77 @@
+{
+  "started_utc7": "2026-11-30T13:15:43.589073+07:00",
+  "mode": "full",
+  "raw_source": "C:\\Users\\PLC\\.cache\\huggingface\\datasets\\Salesforce___wikitext\\wikitext-103-raw-v1\\0.0.0\\b08601e04326c79dfdd32d625aee71d232d685c3\\wikitext-test.arrow",
+  "cleaned_raw_sha256": "ca238bcac1d006afc2ce173d6685622edc0f5549590363b580d07245bcfbfe99",
+  "full_test_ids_verified": true,
+  "alignment_audit": {
+    "raw_lexical_words": 206478,
+    "raw_known_words": 193972,
+    "accuracy_excluded_no_common_context": 2201,
+    "excluded_known": 1901,
+    "raw_oov_words": 12506,
+    "alignment_ok": 204277,
+    "known_alignment_ok": 192071,
+    "excluded_oov": 300,
+    "accuracy_eligible_words": 204277,
+    "nll_eligible_known_words": 192071
+  },
+  "evaluated_words": 204277,
+  "context_budget": 96,
+  "generation_budget": 32,
+  "requested_batch_size": 32,
+  "seed": 42,
+  "cpu_threads": 4,
+  "device": "cuda",
+  "device_name": "NVIDIA GeForce RTX 3050 Laptop GPU",
+  "precision": "float32; TF32 disabled; no autocast",
+  "versions": {
+    "torch": "2.11.0+cu126",
+    "numpy": "1.26.4",
+    "pandas": "2.2.3",
+    "tokenizers": "0.13.3",
+    "datasets": "4.4.1"
+  },
+  "python": "3.11.5",
+  "hashes": {
+    "evaluate_q3_paired_words.py": "22f6cfad74c51219107df14765fa27f977402c0f07e4cd73cff0ea1ab18f6310",
+    "src\\evaluation.py": "531101017fa442094de74bbca0b3908c2f24c1aa27db7682a98e23506b4d44e5",
+    "src\\models\\transformer.py": "cc41c698251cc2de9cdb1dbae9ca0be2fafbece69551c074000656bc003c351b",
+    "data\\processed\\test.pt": "f3007cf631321b0fb258257376c715940cc5234f6e50f875730f27ed7bd5c2f9",
+    "data\\processed\\bpe\\test.npy": "309ec17113d6164f9a7d6e09587b2ee0c8ce576c76ed3097281535edc7761116",
+    "data\\processed\\word2idx.json": "24cada034e1325da8526db42c7df824d90a83e9d5b17ded427c2d089f23a631e",
+    "data\\processed\\bpe\\tokenizer.json": "aa00b627ddca9f8770b32f1f7b33d94c07314680f2e8ba4f602e8dae2d607336",
+    "data\\processed\\config.json": "7c128068967f7059fc7bc1b3a549019e7011f9123c5e24e2d91468f348e7ec80",
+    "data\\processed\\bpe\\config.json": "aa3ddb8db82c540deb28f6c466343f0d7cb1a8fe60964a5ec6c49af800058d54",
+    "checkpoints\\transformer\\word_c128\\best_model.pt": "0330fbeee41a64d9db4fd204ee981bcdacdf2685453ce36bf8bd635ab35eadf5",
+    "checkpoints\\transformer\\subword_c128\\best_model.pt": "5a4e512837f1d424ae1c2f59e1e81971f948f64b39c55a740478b97695929610"
+  },
+  "bootstrap_unit": "cleaned raw test line",
+  "bootstrap_repeats": 1000,
+  "paired_comparisons": {
+    "nll_bpe_minus_word": {
+      "n": 192071,
+      "mean": 0.018731591653830627,
+      "ci95_low": 0.013336018874607425,
+      "ci95_high": 0.023679086304013875
+    },
+    "accuracy_word_minus_bpe_pp_known": {
+      "n": 192071,
+      "mean": -0.9361121668549651,
+      "ci95_low": -1.0599018967891332,
+      "ci95_high": -0.8139347195552026
+    },
+    "accuracy_word_minus_bpe_pp_oov": {
+      "n": 12206,
+      "mean": -0.6554153694904146,
+      "ci95_low": -0.8392214716552977,
+      "ci95_high": -0.49742266525235135
+    },
+    "accuracy_word_minus_bpe_pp_all": {
+      "n": 204277,
+      "mean": -0.9193399158985104,
+      "ci95_low": -1.0353579396076342,
+      "ci95_high": -0.8063458240180728
+    }
+  }
+}

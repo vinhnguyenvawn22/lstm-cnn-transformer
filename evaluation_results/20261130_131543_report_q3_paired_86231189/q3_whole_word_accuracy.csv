@@ -1,0 +1,7 @@
+﻿model,group,n_words,n_correct,accuracy_pct,n_incorrect_completed,n_generation_failures,n_generation_cap,mean_generated_steps
+transformer_word_c128,known,192071,46267,24.088488111167223,98115,47689,0,1.0
+transformer_word_c128,oov,12206,0,0.0,5579,6627,0,1.0
+transformer_word_c128,all,204277,46267,22.6491479706477,103694,54316,0,1.0
+transformer_subword_c128,known,192071,48065,25.02460027802219,116919,27087,34,1.8757282463255776
+transformer_subword_c128,oov,12206,80,0.6554153694904146,9967,2159,27,1.9841881042110439
+transformer_subword_c128,all,204277,48145,23.568487886546208,126886,29246,61,1.882208961361289
