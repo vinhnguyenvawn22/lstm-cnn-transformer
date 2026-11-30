@@ -64,6 +64,17 @@ Thống kê được tính trên 2.891 dòng test sau làm sạch, gồm 206.478
 
 Nguồn: [`q3_tokenization.csv`](evaluation_results/20261109_115651_report_4e4b99fd/q3_tokenization.csv). Báo cáo đầy đủ, cấu hình môi trường và giới hạn: [`report_summary.md`](evaluation_results/20261109_115651_report_4e4b99fd/report_summary.md).
 
+Đánh giá bổ sung Test Loss (NLL), Test PPL, Top-1 và Top-5 của hai checkpoint Word128/BPE128 bằng [evaluate_q3_checkpoints.py](evaluate_q3_checkpoints.py). Script dùng cùng cách chấm cuối cửa sổ 128 token như Q2, chấm tập vị trí riêng của từng tokenizer và không huấn luyện lại. Hướng dẫn nằm trong [EVALUATION.md](EVALUATION.md#bổ-sung-q3-chất-lượng-hai-checkpoint-wordbpe).
+
+Kết quả bổ sung trên toàn bộ vị trí test đủ lịch sử, FP32/TF32 tắt, RTX 3050 Laptop GPU, batch 32:
+
+| Checkpoint | Số target hợp lệ | Test Loss (NLL) | Test PPL | Top-1 (%) | Top-5 (%) |
+|---|---:|---:|---:|---:|---:|
+| Transformer Word128 | 251.038 | 3,696270 | 40,296704 | 32,7373 | 56,1955 |
+| Transformer BPE128 | 273.179 | 3,979714 | 53,501709 | 31,4808 | 52,7310 |
+
+Nguồn: [q3_checkpoint_metrics.csv](evaluation_results/20261130_121717_report_q3_a5704610/q3_checkpoint_metrics.csv) và [báo cáo bổ sung Q3](evaluation_results/20261130_121717_report_q3_a5704610/report_summary.md). Các số này chấm cuối cửa sổ, khác Test Loss/PPL dạng block trong summary train. Word và BPE có đơn vị token khác nhau; bảng trên mô tả từng checkpoint, không đủ để kết luận trực tiếp tokenizer nào tốt hơn.
+
 ## Cấu trúc thư mục
 
 ```text
@@ -74,6 +85,7 @@ Nguồn: [`q3_tokenization.csv`](evaluation_results/20261109_115651_report_4e4b9
 ├── tien_xu_ly.ipynb                 # Tiền xử lý Word
 ├── tien_xu_ly_subword.ipynb          # Tiền xử lý BPE
 ├── evaluation.ipynb                 # Đánh giá và xuất báo cáo
+├── evaluate_q3_checkpoints.py        # Đánh giá bổ sung chất lượng Word128/BPE128
 ├── verify_evaluation.py             # Kiểm tra công thức và notebook
 ├── src/
 │   ├── data/                       # Dataset và DataLoader
@@ -158,6 +170,13 @@ Sau khi cài môi trường, mở `evaluation.ipynb` và chạy từ trên xuố
 4. Xem CSV, hình và `report_summary.md` trong thư mục `evaluation_results/<thời gian>_report_<id>/` được tạo mới.
 
 Giảm `EVAL_BATCH_SIZE` và `BENCH_BATCH_SIZE` nếu thiếu bộ nhớ. Nếu giới hạn số target thì kết quả là đánh giá trên mẫu. PPL ở bước train và PPL trong báo cáo có thể khác nhau do cách chấm block/cửa sổ khác nhau. Xem [EVALUATION.md](EVALUATION.md) để biết phương pháp và cách diễn giải.
+
+Để chỉ đánh giá hai checkpoint cho Q3, dùng script riêng. Lượt quick không ghi file; lượt full chấm mọi vị trí test đủ lịch sử và tạo báo cáo mới, giữ nguyên kết quả cũ:
+
+```powershell
+python evaluate_q3_checkpoints.py --mode quick
+python evaluate_q3_checkpoints.py --mode full
+```
 
 ## Chạy demo Language Lab
 

@@ -42,3 +42,22 @@ PPL mới chấm cuối cửa sổ nên có thể khác PPL block cũ. Không so
 ## Kiểm tra code
 
 `python verify_evaluation.py` kiểm tra công thức, PAD/UNK/EOS, batch không đều, input/target, target không trùng và ranh giới từ khi sinh; sau đó chạy toàn notebook trên 8 target và 1 prompt với cả sáu checkpoint. Kiểm tra raw IDs, bảng/hình và đúng danh sách file xuất trong thư mục tạm được dọn tự động. Không lưu notebook kiểm thử hoặc tạo thư mục báo cáo chạy thử. Cần `nbformat` và `nbclient` cho script kiểm tra.
+
+## Bổ sung Q3: chất lượng hai checkpoint Word/BPE
+
+`evaluate_q3_checkpoints.py` chỉ đánh giá `transformer/word_c128` và `transformer/subword_c128`, không huấn luyện lại. Script tái sử dụng `Evaluation`, `target_positions` và `score` trong `src/evaluation.py`; dùng đúng tokenizer và test IDs đã lưu của mỗi checkpoint.
+
+```powershell
+# Kiểm tra nhanh, không lưu kết quả mẫu:
+python evaluate_q3_checkpoints.py --mode quick
+# Đánh giá mọi vị trí test đủ 128 token lịch sử:
+python evaluate_q3_checkpoints.py --mode full
+# Chọn CPU hoặc giảm batch nếu cần:
+python evaluate_q3_checkpoints.py --mode full --device cpu --batch-size 8
+```
+
+Mặc định ưu tiên CUDA, batch 32, FP32 và tắt TF32. Khi CUDA hết bộ nhớ, script giảm một nửa batch và chấm lại checkpoint từ đầu; CSV ghi batch thực dùng. Mỗi tokenizer có tập vị trí riêng. Target PAD bị loại, EOS/UNK được giữ. Lớp đầu ra chỉ chiếu hidden state cuối để giảm chi phí; script kiểm tra logits và metric tương đương forward gốc trước mỗi checkpoint, gồm batch không chia hết.
+
+Lượt full tạo thư mục mới `evaluation_results/<thời gian>_report_q3_<id>/` chứa đúng hai file: `q3_checkpoint_metrics.csv` và `report_summary.md`. Có thể chỉ định `--output-dir` là một thư mục chưa tồn tại. Không ghi đè báo cáo cũ. CSV có Test Loss (NLL), PPL, Top-1/Top-5 (%), số target, thiết bị, precision, batch và hash checkpoint/dữ liệu/tokenizer/mã nguồn.
+
+Cách chấm cuối cửa sổ giống Q2 và khác PPL block trong summary train cũ. Các chỉ số token-level của Word và BPE có đơn vị khác nhau, không đủ để xếp hạng trực tiếp hai tokenizer. Đọc cùng UNK, coverage và tốc độ trong `q3_tokenization.csv` cũ; whole-word accuracy và BPB/BPC chưa được tính.
