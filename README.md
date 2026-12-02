@@ -43,6 +43,22 @@ Q1 và Q2 sử dụng **251.038 vị trí đích chung** trên tập test, chấ
 
 Transformer word64 có NLL/PPL thấp nhất và Top-5 cao nhất trong nhóm; LSTM word64 có Top-1 nhỉnh hơn. Xem [`q1_architecture.csv`](evaluation_results/20261109_115651_report_4e4b99fd/q1_architecture.csv) để đối chiếu số liệu đầy đủ, tốc độ và bộ nhớ.
 
+CNN trong bảng nhận input 64 token nhưng receptive field của kiến trúc hiện tại chỉ là **15 token**, do kernel 3 và dilations `(1,2,4)`. Dự đoán cuối chỉ phụ thuộc tối đa 15 token cuối; vì vậy chưa thể quy toàn bộ khoảng cách cho bản thân convolution. Bảng context 64 cũ được giữ nguyên.
+
+Đánh giá bổ sung cùng 15 token cuối cho cả ba checkpoint bằng [evaluate_q1_context15.py](evaluate_q1_context15.py), dùng cùng vị trí đích và quy tắc PAD/EOS/UNK như Q1 cũ. Đây là ablation lúc suy luận trên checkpoint đã train với cửa sổ 64, không huấn luyện lại. Xem [EVALUATION.md](EVALUATION.md#q1-bổ-sung-bảng-cùng-context-15) để chạy và diễn giải.
+
+Kết quả context 15 mới trên cùng **251.038 target**:
+
+| Mô hình (checkpoint Word64) | Test Loss (NLL) | Test PPL | Top-1 (%) | Top-5 (%) |
+|---|---:|---:|---:|---:|
+| CNN | 4,812655 | 123,057900 | 24,4071 | 44,0706 |
+| LSTM | 3,923038 | 50,553773 | 31,6888 | 53,8831 |
+| Transformer | 3,888288 | 48,827218 | 31,4574 | 54,2643 |
+
+CNN khớp bảng context 64 trong tolerance số học, phù hợp receptive field 15; đây là kết quả chấm mới, không sao chép. Ở cùng input 15 token, các checkpoint LSTM/Transformer vẫn có kết quả cao hơn CNN; Transformer có NLL/PPL thấp nhất và Top-5 cao nhất, LSTM có Top-1 cao nhất. Chênh lệch vẫn tồn tại khi giới hạn lịch sử đầu vào như nhau, nhưng ngân sách train khác nhau và Transformer đặt lại positional encoding theo cửa sổ nên chưa thể kết luận ưu thế thuần túy của kiến trúc.
+
+Nguồn: [q1_context15.csv](evaluation_results/20261130_141519_report_q1_context15_cbe35241/q1_context15.csv), [báo cáo gồm bảng context 64 cũ và context 15 mới](evaluation_results/20261130_141519_report_q1_context15_cbe35241/report_summary.md). Lượt bổ sung chỉ chạy context 15, không sweep hay benchmark.
+
 ### Q2 — So sánh độ dài ngữ cảnh
 
 | Mô hình | NLL ↓ | PPL ↓ | Top-1 (%) ↑ | Top-5 (%) ↑ |
@@ -102,6 +118,7 @@ Nguồn: [NLL theo cặp](evaluation_results/20261130_131543_report_q3_paired_86
 ├── tien_xu_ly.ipynb                 # Tiền xử lý Word
 ├── tien_xu_ly_subword.ipynb          # Tiền xử lý BPE
 ├── evaluation.ipynb                 # Đánh giá và xuất báo cáo
+├── evaluate_q1_context15.py          # Bảng Q1 bổ sung: ba checkpoint cùng context 15
 ├── evaluate_q3_checkpoints.py        # Đánh giá bổ sung chất lượng Word128/BPE128
 ├── evaluate_q3_paired_words.py       # So sánh NLL/greedy trên cùng raw prefix và từ đích
 ├── test_q3_paired_words.py           # Kiểm tra căn chỉnh, ranh giới từ và phép đo theo cặp
@@ -189,6 +206,13 @@ Sau khi cài môi trường, mở `evaluation.ipynb` và chạy từ trên xuố
 4. Xem CSV, hình và `report_summary.md` trong thư mục `evaluation_results/<thời gian>_report_<id>/` được tạo mới.
 
 Giảm `EVAL_BATCH_SIZE` và `BENCH_BATCH_SIZE` nếu thiếu bộ nhớ. Nếu giới hạn số target thì kết quả là đánh giá trên mẫu. PPL ở bước train và PPL trong báo cáo có thể khác nhau do cách chấm block/cửa sổ khác nhau. Xem [EVALUATION.md](EVALUATION.md) để biết phương pháp và cách diễn giải.
+
+Để bổ sung bảng Q1 cùng context 15, dùng script riêng; bảng context 64 cũ giữ nguyên:
+
+```powershell
+python evaluate_q1_context15.py --mode quick
+python evaluate_q1_context15.py --mode full
+```
 
 Để chỉ đánh giá hai checkpoint cho Q3, dùng script riêng. Lượt quick không ghi file; lượt full chấm mọi vị trí test đủ lịch sử và tạo báo cáo mới, giữ nguyên kết quả cũ:
 

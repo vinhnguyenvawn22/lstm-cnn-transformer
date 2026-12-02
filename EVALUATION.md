@@ -43,6 +43,23 @@ PPL mới chấm cuối cửa sổ nên có thể khác PPL block cũ. Không so
 
 `python verify_evaluation.py` kiểm tra công thức, PAD/UNK/EOS, batch không đều, input/target, target không trùng và ranh giới từ khi sinh; sau đó chạy toàn notebook trên 8 target và 1 prompt với cả sáu checkpoint. Kiểm tra raw IDs, bảng/hình và đúng danh sách file xuất trong thư mục tạm được dọn tự động. Không lưu notebook kiểm thử hoặc tạo thư mục báo cáo chạy thử. Cần `nbformat` và `nbclient` cho script kiểm tra.
 
+## Q1: bổ sung bảng cùng context 15
+
+Giữ nguyên `evaluation_results/20261109_115651_report_4e4b99fd/q1_architecture.csv` của context 64. CNN nhận input 64 token nhưng kiến trúc kernel 3, dilations `(1,2,4)` chỉ có receptive field `1 + 2×(1+2+4) = 15`; dự đoán cuối chỉ phụ thuộc tối đa 15 token cuối. Bảng cũ vẫn hợp lệ cho các checkpoint hiện có, nhưng chưa thể quy toàn bộ khoảng cách cho bản thân convolution.
+
+`evaluate_q1_context15.py` chấm mới CNN/LSTM/Transformer Word64 với cùng 15 token cuối, không huấn luyện lại và không thay kiến trúc/trọng số:
+
+```powershell
+python evaluate_q1_context15.py --mode quick
+python evaluate_q1_context15.py --mode full
+```
+
+Script dùng đúng Word test/tokenizer, cùng vị trí đích từ 128 đến hết chuỗi như Q1 cũ; input `tokens[t-15:t]`, target `tokens[t]`. Chỉ chấm vị trí cuối, loại target PAD, giữ EOS/UNK, dùng logits gốc. Loss là tổng NLL chia số target hợp lệ, PPL = exp(Loss); Top-1/Top-5 xuất theo %. Mặc định batch 32, ưu tiên CUDA, FP32 và tắt TF32. Nếu thiếu bộ nhớ CUDA thì giảm batch và chấm lại checkpoint từ đầu. `--device cpu` và `--batch-size` cho phép chọn cấu hình khác.
+
+Quick chỉ kiểm tra mẫu và không lưu file. Full chấm thật cả ba checkpoint, tạo thư mục mới `evaluation_results/<thời gian>_report_q1_context15_<id>/` gồm đúng `q1_context15.csv` và `report_summary.md`. Báo cáo trình bày nguyên số liệu context 64 cũ và bảng context 15 mới; CNN context 15 không được điền bằng cách sao chép số cũ. Hash baseline và checkpoint được kiểm tra không đổi; hash mã nguồn, test/tokenizer và cấu hình tái lập được ghi trong báo cáo/CSV. Có thể chọn thư mục mới bằng `--output-dir`.
+
+Đây là ablation lúc suy luận trên các checkpoint đã train với cửa sổ 64, chưa phải thí nghiệm kiểm soát toàn bộ quá trình huấn luyện. Transformer đặt lại vị trí từ 0 theo code hiện tại, LSTM reset trạng thái mỗi cửa sổ; batch/epoch train khác nhau. Lượt này không chạy lại context 64, không sweep context và không benchmark.
+
 ## Bổ sung Q3: chất lượng hai checkpoint Word/BPE
 
 `evaluate_q3_checkpoints.py` chỉ đánh giá `transformer/word_c128` và `transformer/subword_c128`, không huấn luyện lại. Script tái sử dụng `Evaluation`, `target_positions` và `score` trong `src/evaluation.py`; dùng đúng tokenizer và test IDs đã lưu của mỗi checkpoint.
