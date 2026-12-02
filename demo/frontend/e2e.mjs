@@ -16,7 +16,7 @@ const errors=[], external=[]
 page.on('pageerror',e=>errors.push(e.message))
 page.on('console',m=>{if(m.type()==='error')errors.push(m.text())})
 page.on('request',r=>{if(new URL(r.url()).origin!==new URL(base).origin)external.push(r.url())})
-async function shot(name){await page.evaluate(()=>document.fonts.ready);if(dir)await page.screenshot({path:path.join(dir,name+'.png'),fullPage:true})}
+async function shot(name){await page.evaluate(async()=>{await document.fonts.ready;window.scrollTo(0,0)});if(dir)await page.screenshot({path:path.join(dir,name+'.png'),fullPage:true})}
 async function overflow(){assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false)}
 async function predict(){
   const response=page.waitForResponse(r=>r.url().endsWith('/api/predict'))
@@ -123,7 +123,7 @@ try {
   await page.getByRole('button',{name:'Dự đoán token tiếp theo',exact:true}).waitFor({state:'visible'})
   await page.locator('.prediction-grid.single .input-details summary').click()
   await page.locator('.prediction-grid.single .input-pieces').waitFor()
-  for(const size of [{width:1280,height:720},{width:768,height:1024},{width:390,height:844}]) {
+  for(const size of [{width:1366,height:768},{width:1280,height:720},{width:768,height:1024},{width:390,height:844}]) {
     await page.setViewportSize(size);await overflow();await shot(`prediction-${size.width}`)
   }
   await page.getByRole('button',{name:'So sánh',exact:true}).click()

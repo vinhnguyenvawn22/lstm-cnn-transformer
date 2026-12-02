@@ -1,9 +1,29 @@
 :root {
-  color-scheme: dark;
-  --bg: #080d1a;
-  --text: #f3f6fc;
-  --muted: #a9b7cd;
-  --teal: #36d6c5;
-  --red: #ff7d8b;
-  --border: #ffffff13;
+  color-scheme: light;
+  --header: #514386;
+  --sidebar: #735dc0;
+  --sidebar-selected: #8570cc;
+  --primary: #7357bd;
+  --primary-hover: #6045a6;
+  --primary-soft: #f2eef9;
+  --bg: #f5f5f7;
+  --surface: #ffffff;
+  --text: #263149;
+  --muted: #667085;
+  --border: #e6e7ed;
+  --success-bg: #e4f2e5;
+  --success: #356341;
+  --error-bg: #fbe7e9;
+  --error: #a33443;
+  --radius: 6px;
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+  --text-small: .8125rem;
+  --text-label: .875rem;
+  --text-body: 1rem;
+  --mono: ui-monospace, 'Cascadia Code', Consolas, monospace;
 }

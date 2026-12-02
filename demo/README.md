@@ -28,7 +28,7 @@ python -m uvicorn demo.backend.app:app --host 127.0.0.1 --port 8000
 
 **Dự đoán:** nhập câu hoặc đoạn mở đầu tiếng Anh, chọn nhóm mô hình và kiểu đầu ra (Ctrl+Enter để chạy):
 
-- **Viết tiếp theo số từ** (mặc định): chọn nhanh 10/20/50 từ hoặc nhập số nguyên 1–100. Nhấn “Viết tiếp văn bản” để xem các mô hình viết tiếp cạnh nhau; mỗi thẻ có số từ đã sinh, trạng thái và nút xem top-5 ở bước đầu. Nút “Dừng viết tiếp” và việc rời tab đều gửi yêu cầu dừng. Chữ xám là câu mở đầu, chữ sáng là phần mới.
+- **Viết tiếp theo số từ** (mặc định): chọn nhanh 10/20/50 từ hoặc nhập số nguyên 1–100. Nhấn “Viết tiếp văn bản” để xem các mô hình viết tiếp cạnh nhau; mỗi thẻ có số từ đã sinh, trạng thái và nút xem top-5 ở bước đầu. Nút “Dừng viết tiếp” và việc rời tab đều gửi yêu cầu dừng. Chữ xám là câu mở đầu, chữ đậm là phần mới.
 - **Top-5 token tiếp theo:** giữ chức năng cũ; hiện xác suất, ngữ cảnh và ID/token thật của mô hình.
 
 Có bốn nhóm lựa chọn: ba kiến trúc word64, ba context Transformer, word128/BPE128, hoặc một trong sáu checkpoint. Giới hạn số từ áp dụng riêng cho mỗi mô hình, không tính đoạn nhập và dấu câu. Từ được đếm bằng regex lexical-word của mã đánh giá (gồm từ/số và dấu nháy nằm trong từ); BPE cần xác nhận ranh giới từ cuối nên có thể tính thêm token mà không hiển thị từ tiếp theo. Mô hình có thể dừng sớm ở EOS; app không ép đủ từ bằng cách bỏ EOS. Có giới hạn thời gian 90 giây mỗi yêu cầu và số token hữu hạn để dừng các trường hợp lặp dấu câu hoặc token không tạo thành từ.
